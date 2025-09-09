@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <title>কম্পিউটার</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #e0f7fa, #f1f8e9);
+      margin: 0;
+      padding: 20px;
+      font-size: 20px;
+    }
+
+    .quiz-box {
+      max-width: 800px;
+      background: #fff;
+      margin: auto;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.1);
+      animation: fadeIn 0.5s ease-in-out;
+    }
+
+    h2 {
+      color: #00796b;
+      text-align: center;
+      font-size: 32px;
+    }
+
+    .question {
+      font-size: 26px;
+      margin-bottom: 8px;
+      font-weight: bold;
+    }
+
+    .options button {
+      display: block;
+      margin: 6px 0;
+      padding: 18px;
+      background-color: #4caf50;
+      color: black;
+      border: none;
+      border-radius: 10px;
+      width: 100%;
+      cursor: pointer;
+      transition: 0.3s;
+      font-size: 22px;
+    }
+
+    .options button:hover {
+      background-color: #388e3c;
+    }
+
+    #nextBtn, #submitBtn {
+      margin-top: 15px;
+      padding: 12px 24px;
+      background-color: #00796b;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      display: none;
+      font-size: 20px;
+    }
+
+    #timer {
+      font-weight: bold;
+      color: #d32f2f;
+      text-align: right;
+      font-size: 22px;
+    }
+
+    #result {
+      font-size: 22px;
+      margin-top: 30px;
+    }
+
+    .single-question {
+      margin-bottom: 30px;
+      padding-bottom: 40px;
+    }
+
+    .correct {
+      background-color: #4caf50 !important;
+    }
+
+    .wrong {
+      background-color: #f44336 !important;
+    }
+
+    .answered-mark {
+      color: #00796b;
+      font-size: 18px;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0;}
+      to {opacity: 1;}
+    }
+  </style>
+</head>
+<body>
+  <div class="quiz-box">
+    <h2>কম্পিউটার</h2>
+    <div id="timer">সময়: ৩০:০০</div>
+    <div id="questionText"></div>
+    <div id="optionsBox"></div>
+    <button id="nextBtn">পরবর্তী পেইজ</button>
+    <button id="submitBtn">Submit</button>
+    <div id="result"></div>
+  </div>
+
+  <script>
+    const quiz =[
+ {"q": "ড. মুহাম্মদ ইউনূস ও সি জিন পিং এর বৈঠক কোথায় অনুষ্ঠিত হয়?", "o": ["পিকিং বিশ্ববিদ্যালয়", "গ্রেট হল অব দ্য পিপল", "হাইনান প্রদেশ", "সাংহাই এক্সপো সেন্টার"], "a": "গ্রেট হল অব দ্য পিপল"},
+  {"q": "তিস্তা প্রকল্পে সহায়তা করছে কোন দেশ?", "o": ["ভারত", "চীন", "জাপান", "রাশিয়া"], "a": "চীন"},
+  {"q": "চীনে শুল্ক ও কোটা মুক্ত প্রবেশাধিকার বাংলাদেশকে কত সাল পর্যন্ত দেওয়া হয়েছে?", "o": ["২০২৫", "২০২৬", "২০২৭", "২০২৮"], "a": "২০২৮"},
+  {"q": "জাপান শুল্ক ও কোটা মুক্ত প্রবেশাধিকার কত সাল পর্যন্ত দিয়েছে?", "o": ["২০২৫", "২০২৬", "২০২৭", "২০২৮"], "a": "২০২৬"},
+  {"q": "ড. মুহাম্মদ ইউনূসকে ডি.লিট ডিগ্রি প্রদান করে কোন বিশ্ববিদ্যালয়?", "o": ["পিকিং বিশ্ববিদ্যালয়", "সোকা ইউনিভার্সিটি", "টোকিও বিশ্ববিদ্যালয়", "কিয়োটো বিশ্ববিদ্যালয়"], "a": "সোকা ইউনিভার্সিটি"},
+  {"q": "কিংস চার্লস হারমনি অ্যাওয়ার্ড ড. মুহাম্মদ ইউনূসকে কে প্রদান করেন?", "o": ["প্রথম চার্লস", "দ্বিতীয় চার্লস", "তৃতীয় চার্লস", "কুইন এলিজাবেথ"], "a": "তৃতীয় চার্লস"},
+  {"q": "কিংস হারমনি অ্যাওয়ার্ড প্রথম বিজয়ী কে ছিলেন?", "o": ["বান কি মুন", "কফি আনান", "আন্তোনিও গুতেরেস", "ইলন মাস্ক"], "a": "বান কি মুন"},
+  {"q": "দ্বিতীয় আর্থনা শীর্ষ সম্মেলন কোথায় অনুষ্ঠিত হয়?", "o": ["দোহা, কাতার", "রিয়াদ, সৌদি আরব", "কায়রো, মিশর", "দুবাই, ইউএই"], "a": "দোহা, কাতার"},
+  {"q": "ষষ্ঠ বিমসটেক সম্মেলন কবে অনুষ্ঠিত হয়?", "o": ["১-৩ এপ্রিল, ২০২৫", "২-৪ এপ্রিল, ২০২৫", "৫-৭ এপ্রিল, ২০২৫", "৯-১১ এপ্রিল, ২০২৫"], "a": "২-৪ এপ্রিল, ২০২৫"},
+  {"q": "ষষ্ঠ বিমসটেক সম্মেলন কোথায় অনুষ্ঠিত হয়?", "o": ["ঢাকা", "কলকাতা", "ব্যাংকক", "কলম্বো"], "a": "ব্যাংকক"},
+  {"q": "ষষ্ঠ বিমসটেক সম্মেলনের প্রতিপাদ্য কী ছিল?", "o": ["শান্তি ও উন্নয়ন", "সমৃদ্ধ, স্থিতিস্থাপক ও উন্মুক্ত বিমসটেক", "একসাথে এগিয়ে চলা", "উন্নত বিমসটেক"], "a": "সমৃদ্ধ, স্থিতিস্থাপক ও উন্মুক্ত বিমসটেক"},
+  {"q": "ষষ্ঠ বিমসটেকের সভাপতি নির্বাচিত হন কে?", "o": ["শেখ হাসিনা", "ড. মুহাম্মদ ইউনূস", "মোদি", "শ্রীলঙ্কার প্রেসিডেন্ট"], "a": "ড. মুহাম্মদ ইউনূস"},
+  {"q": "আন্তোনিও গুতেরেস প্রথমবার বাংলাদেশ সফরে আসেন কবে?", "o": ["২০১৭", "২০১৮", "২০১৯", "২০২০"], "a": "২০১৮"},
+  {"q": "আন্তোনিও গুতেরেস দ্বিতীয়বার বাংলাদেশ সফরে আসেন কবে?", "o": ["১০ মার্চ, ২০২৫", "১৩ মার্চ, ২০২৫", "১৫ মার্চ, ২০২৫", "২০ মার্চ, ২০২৫"], "a": "১৩ মার্চ, ২০২৫"},
+  {"q": "কক্সবাজারে রোহিঙ্গা ক্যাম্প পরিদর্শন করেন আন্তোনিও গুতেরেস কবে?", "o": ["১২ মার্চ, ২০২৫", "১৩ মার্চ, ২০২৫", "১৪ মার্চ, ২০২৫", "১৫ মার্চ, ২০২৫"], "a": "১৪ মার্চ, ২০২৫"},
+  {"q": "জাতিসংঘের সাধারণ পরিষদের ৮০তম অধিবেশনে সভাপতি নির্বাচিত হন কে?", "o": ["আনালেনা বায়েরবোক", "বান কি মুন", "কফি আনান", "অ্যান্টোনিও গুতেরেস"], "a": "আনালেনা বায়েরবোক"},
+  {"q": "আনালেনা বায়েরবোক সভাপতি হিসেবে দায়িত্ব নেবেন কবে?", "o": ["১ জুলাই, ২০২৫", "৯ সেপ্টেম্বর, ২০২৫", "১ জানুয়ারি, ২০২৬", "১৫ অক্টোবর, ২০২৫"], "a": "৯ সেপ্টেম্বর, ২০২৫"},
+  {"q": "আনালেনা বায়েরবোক সাধারণ পরিষদের সভাপতি হওয়া কততম নারী?", "o": ["তৃতীয়", "চতুর্থ", "পঞ্চম", "ষষ্ঠ"], "a": "পঞ্চম"},
+  {"q": "জাতিসংঘ সাধারণ পরিষদের অধিবেশন প্রতিবছর কবে বসে?", "o": ["সেপ্টেম্বর ১ তারিখ", "সেপ্টেম্বরের প্রথম মঙ্গলবার", "সেপ্টেম্বরের দ্বিতীয় মঙ্গলবার", "সেপ্টেম্বরের তৃতীয় মঙ্গলবার"], "a": "সেপ্টেম্বরের তৃতীয় মঙ্গলবার"},
+  {"q": "আন্তর্বর্তীকালীন সরকারের প্রধান উপদেষ্টা আসবাবপত্রকে বর্ষপণ্য ঘোষণা দেন কবে?", "o": ["১ জানুয়ারি, ২০২৫", "৫ জানুয়ারি, ২০২৫", "১০ জানুয়ারি, ২০২৫", "১৫ জানুয়ারি, ২০২৫"], "a": "১ জানুয়ারি, ২০২৫"},
+  {"q": "বর্তমান মার্কিন পররাষ্ট্রমন্ত্রীর নাম কী?", "o": ["অ্যান্টনি ব্লিংকেন", "মার্কো রুবিও", "জন কেরি", "মাইক পম্পেও"], "a": "মার্কো রুবিও"},
+  {"q": "বর্তমান মার্কিন প্রতিরক্ষামন্ত্রী কে?", "o": ["লয়েড অস্টিন", "পিট হেগসেথ", "জন ম্যাককেইন", "ম্যাটিস"], "a": "পিট হেগসেথ"},
+  {"q": "জাতিসংঘ কপ-২৯ সম্মেলন কোথায় অনুষ্ঠিত হয়?", "o": ["প্যারিস", "নিউ ইয়র্ক", "বাকু, আজারবাইজান", "দোহা"], "a": "বাকু, আজারবাইজান"},
+  {"q": "কপ-২৯ সভাপতিত্ব করেন কে?", "o": ["অ্যান্টোনিও গুতেরেস", "মুখতার বাবায়েভ", "বান কি মুন", "আনালেনা বায়েরবোক"], "a": "মুখতার বাবায়েভ"},
+  {"q": "COP এর পূর্ণরূপ কী?", "o": ["Conference of the Peoples", "Conference of the Parties", "Council of the Parties", "Climate of the Planet"], "a": "Conference of the Parties"},
+  {"q": "কপ-২৯ সম্মেলনে কত দেশ ও অঞ্চল অংশগ্রহণ করে?", "o": ["১৫০", "১৭৫", "২০০", "২২০"], "a": "২০০"},
+  {"q": "কপ-২৯ এর স্লোগান কী ছিল?", "o": ["For a Better World", "In Solidarity for a Green World", "Together for Climate", "Save the Planet"], "a": "In Solidarity for a Green World"},
+  {"q": "COP এর আয়োজক সংস্থা কোনটি?", "o": ["UNDP", "UNICEF", "UNFCCC", "UNESCO"], "a": "UNFCCC"},
+  {"q": "‘জুলাই অভ্যুত্থান অধিদপ্তর’ কবে প্রতিষ্ঠিত হয়?", "o": ["২০ এপ্রিল, ২০২৫", "২৩ এপ্রিল, ২০২৫", "২৫ এপ্রিল, ২০২৫", "২৭ এপ্রিল, ২০২৫"], "a": "২৩ এপ্রিল, ২০২৫"},
+  {"q": "আবু সাঈদকে নিয়ে আঁকা 'উন্নত মম শির' শিল্পকর্মের শিল্পী কে?", "o": ["শহীদ কবির", "কামরুল হাসান", "সুলতান", "যয়নুল আবেদিন"], "a": "শহীদ কবির"},
+  {"q": "‘জুলাই গণঅভ্যুত্থান স্মৃতি জাদুঘর’ করার সিদ্ধান্ত নেওয়া হয় কবে?", "o": ["১ সেপ্টেম্বর, ২০২৪", "৫ সেপ্টেম্বর, ২০২৪", "১০ সেপ্টেম্বর, ২০২৪", "১৫ সেপ্টেম্বর, ২০২৪"], "a": "৫ সেপ্টেম্বর, ২০২৪"},
+  {"q": "কোটা সংস্কার আন্দোলনে নিহতদের স্মরণে শহীদি মার্চ কবে পালিত হয়?", "o": ["১ সেপ্টেম্বর, ২০২৪", "৫ সেপ্টেম্বর, ২০২৪", "১০ সেপ্টেম্বর, ২০২৪", "১২ সেপ্টেম্বর, ২০২৪"], "a": "৫ সেপ্টেম্বর, ২০২৪"},
+  {"q": "বাংলাদেশের জুলাই হত্যাকাণ্ডের তদন্ত করে কোন সংস্থা?", "o": ["হিউম্যান রাইটস ওয়াচ", "জাতিসংঘের ফ্যাক্ট ফান্ডিং মিশন", "অ্যামনেস্টি", "আইসিসি"], "a": "জাতিসংঘের ফ্যাক্ট ফান্ডিং মিশন"},
+  {"q": "৫ আগস্টের অভ্যুত্থানকে ড. মুহাম্মদ ইউনূস কী আখ্যা দেন?", "o": ["বর্ষা অভ্যুত্থান", "মনসুন অভ্যুত্থান", "বজ্র অভ্যুত্থান", "আগস্ট অভ্যুত্থান"], "a": "মনসুন অভ্যুত্থান"},
+  {"q": "২০২৪ সালে বর্ষসেরা দেশ হিসেবে বাংলাদেশকে কে নির্বাচিত করে?", "o": ["জাতিসংঘ", "বিশ্বব্যাংক", "দ্য ইকোনমিস্ট", "টাইম"], "a": "দ্য ইকোনমিস্ট"},
+  {"q": "‘৩৬ জুলাই গেট’ কোথায় উদ্বোধন করা হয়?", "o": ["ঢাকা বিশ্ববিদ্যালয়", "সিলেট মেডিকেল কলেজ", "খুলনা বিশ্ববিদ্যালয়", "রুয়েট"], "a": "সিলেট মেডিকেল কলেজ"},
+  {"q": "‘শহীদ মীর মুগ্ধ তোরণ’ কোথায় অবস্থিত?", "o": ["ঢাকা বিশ্ববিদ্যালয়", "খুলনা বিশ্ববিদ্যালয়", "চট্টগ্রাম বিশ্ববিদ্যালয়", "রাজশাহী বিশ্ববিদ্যালয়"], "a": "খুলনা বিশ্ববিদ্যালয়"},
+  {"q": "‘১৬ জুলাই’ শহিদ আবু সাঈদ ঘোষণা করে কোন বিশ্ববিদ্যালয়?", "o": ["ঢাকা বিশ্ববিদ্যালয়", "চট্টগ্রাম বিশ্ববিদ্যালয়", "বেগম রোকেয়া বিশ্ববিদ্যালয়", "খুলনা বিশ্ববিদ্যালয়"], "a": "বেগম রোকেয়া বিশ্ববিদ্যালয়"},
+  {"q": "জুলাই অভ্যুত্থান জাদুঘর কোথায় প্রতিষ্ঠিত হবে?", "o": ["ঢাকা বিশ্ববিদ্যালয়", "আগারগাঁও, ঢাকা", "শেরেবাংলা নগর", "মিরপুর"], "a": "আগারগাঁও, ঢাকা"},
+  {"q": "জুলাই স্মৃতি উদ্যান কোথায় অবস্থিত?", "o": ["ঢাকা বিশ্ববিদ্যালয়", "পাঁচলাইশ, চট্টগ্রাম", "আগারগাঁও", "রামপুরা"], "a": "পাঁচলাইশ, চট্টগ্রাম"}
+];
+
+    let page = 0;
+    const questionsPerPage = 50;
+    const userAnswers = [];
+    const correctAnswers = [];
+
+    const qText = document.getElementById('questionText');
+    const oBox = document.getElementById('optionsBox');
+    const nextBtn = document.getElementById('nextBtn');
+    const submitBtn = document.getElementById('submitBtn');
+    const result = document.getElementById('result');
+    const timerDiv = document.getElementById('timer');
+
+    let totalTime = 1800;
+    const totalTimer = setInterval(() => {
+      totalTime--;
+      const minutes = Math.floor(totalTime / 60);
+      const seconds = totalTime % 60;
+      timerDiv.innerText = `সময়: ${minutes}:${seconds.toString().padStart(2, '0')}`;
+      if (totalTime <= 0) {
+        clearInterval(totalTimer);
+        showFinalResult();
+      }
+    }, 1000);
+
+    let currentSelections = [];
+
+    function showPage() {
+      qText.innerHTML = "";
+      oBox.innerHTML = "";
+      currentSelections = [];
+
+      const start = page * questionsPerPage;
+      const end = Math.min(start + questionsPerPage, quiz.length);
+
+      for (let i = start; i < end; i++) {
+        const q = quiz[i];
+        const shuffled = [...q.o].sort(() => Math.random() - 0.5);
+
+        const qDiv = document.createElement('div');
+        qDiv.classList.add('single-question');
+        qDiv.innerHTML = `<div class="question">${i + 1}. ${q.q}</div>`;
+
+        const optDiv = document.createElement('div');
+        optDiv.classList.add('options');
+
+        shuffled.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.innerText = opt;
+          btn.onclick = () => {
+            currentSelections[i - start] = opt;
+            Array.from(optDiv.children).forEach(b => {
+              b.disabled = true;
+              if (b.innerText === q.a) b.classList.add("correct");
+              else if (b.innerText === opt) b.classList.add("wrong");
+            });
+
+            const answered = document.createElement("div");
+            answered.className = "answered-mark";
+            answered.innerText = "✔ উত্তর দেওয়া হয়েছে";
+            qDiv.appendChild(answered);
+          };
+          optDiv.appendChild(btn);
+        });
+
+        qDiv.appendChild(optDiv);
+        qText.appendChild(qDiv);
+      }
+
+      if ((page + 1) * questionsPerPage >= quiz.length) {
+        nextBtn.style.display = "none";
+        submitBtn.style.display = "inline";
+      } else {
+        nextBtn.style.display = "inline";
+        submitBtn.style.display = "none";
+      }
+    }
+
+    function handleNext() {
+      const start = page * questionsPerPage;
+      for (let i = 0; i < currentSelections.length; i++) {
+        userAnswers[start + i] = currentSelections[i] || null;
+        correctAnswers[start + i] = quiz[start + i].a;
+      }
+      page++;
+      showPage();
+    }
+
+    function showFinalResult() {
+      qText.innerHTML = '';
+      oBox.innerHTML = '';
+      nextBtn.style.display = "none";
+      submitBtn.style.display = "none";
+      timerDiv.style.display = "none";
+
+      let score = 0;
+      let summary = "<h3>ফলাফল</h3><ul>";
+      quiz.forEach((q, i) => {
+        const userAns = userAnswers[i];
+        const correct = q.a;
+        const isCorrect = userAns === correct;
+        if (isCorrect) score++;
+        summary += `<li>${i + 1}. ${q.q}<br>
+          আপনার উত্তর: <span style="color:${isCorrect ? 'green' : 'red'}">${userAns || 'উত্তর দেননি'}</span><br>
+          সঠিক উত্তর: <strong>${correct}</strong>
+          </li><br>`;
+      });
+      summary += "</ul>";
+
+      let level = score >= 20 ? "Advanced"
+                : score >= 12 ? "Intermediate"
+                : "Basic";
+
+      result.innerHTML = `আপনার স্কোর: <strong>${score}/${quiz.length}</strong><br>লেভেল: <strong>${level}</strong><br><br>${summary}`;
+    }
+
+    nextBtn.onclick = handleNext;
+
+    submitBtn.onclick = () => {
+      const start = page * questionsPerPage;
+      for (let i = 0; i < currentSelections.length; i++) {
+        userAnswers[start + i] = currentSelections[i] || null;
+        correctAnswers[start + i] = quiz[start + i].a;
+      }
+      clearInterval(totalTimer);
+      showFinalResult();
+    };
+
+    showPage();
+  </script>
+</body>
+</html>
